@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;width:100%}
+
+body{
+  font-family:'Poppins',sans-serif;
+  background:#f2d1d4;
+  background-image:
+    linear-gradient(rgba(255,255,255,.2)1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.2)1px,transparent 1px);
+  background-size:40px 40px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  padding:20px 16px
+}
+
+.window{
+  width:100%;
+  max-width:520px;
+  background:white;
+  border-radius:20px;
+  border:3px solid #333;
+  overflow:hidden;
+  box-shadow:0 15px 35px rgba(0,0,0,.3)
+}
+
+.topbar{
+  background:#426e55;
+  padding:10px 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:3px solid #333
+}
+
+.circles{display:flex;gap:8px}
+.circle{width:14px;height:14px;border-radius:50%}
+.c-red{background:#d698ab}
+.c-yellow{background:#eed4db}
+.c-green{background:#cb748e}
+
+.topbar-title{color:white;font-weight:600;font-size:14px}
+
+.content{padding:36px 28px;text-align:center}
+
+.title{
+  font-size:48px;
+  font-weight:700;
+  color:#cfdd9d;
+  line-height:1.1;
+  margin-bottom:8px
+}
+
+.title span{color:#447a5f}
+
+.subtitle{font-size:15px;color:#555;margin-bottom:16px}
+
+button{
+  padding:14px 24px;
+  border:none;
+  border-radius:15px;
+  background:#F28B8B;
+  color:white;
+  font-size:18px;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:16px;
+  width:100%;
+  transition:.2s
+}
+
+button:hover{background:#d66b6b}
+button:active{transform:scale(.98)}
+
+input{
+  width:100%;
+  padding:12px 14px;
+  border:2px solid #333;
+  border-radius:10px;
+  font-size:16px;
+  font-family:inherit
+}
+
+.pergunta{
+  font-size:18px;
+  margin-bottom:20px;
+  line-height:1.4;
+  font-weight:600;
+  color:#222
+}
+
+.opcoes{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px
+}
+
+.opcao{
+  background:#2F422E;
+  color:white;
+  padding:14px 10px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:.2s;
+  font-size:14px;
+  line-height:1.3;
+  text-align:center;
+  user-select:none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* HOVER apenas em desktop */
+@media (hover: hover) {
+  .opcao:hover:not(.bloqueado){
+    transform:scale(1.04);
+    background:#F28B8B;
+  }
+}
+
+.opcao.bloqueado{cursor:default;pointer-events:none}
+.opcao.correta{background:#4CAF50!important}
+.opcao.errada{background:#E53935!important}
+.opcao.destaque-certa{background:#4CAF50!important}
+
+.progresso{
+  height:10px;
+  background:#ddd;
+  border-radius:10px;
+  margin-bottom:16px
+}
+
+.barra{
+  height:10px;
+  background:#7ED6A3;
+  border-radius:10px;
+  transition:width .4s
+}
+
+.numero{
+  margin-bottom:10px;
+  font-weight:600;
+  font-size:14px;
+  color:#555
+}
+
+.credito{
+  margin-top:20px;
+  font-size:12px;
+  color:#999
+}
+
+.resultadoAnim{animation:aparecer .6s ease}
+
+@keyframes aparecer{
+  from{opacity:0;transform:scale(.9)}
+  to{opacity:1;transform:scale(1)}
+}
+
+@media(max-width:480px){
+  .content{padding:24px 18px}
+  .title{font-size:38px}
+  .pergunta{font-size:16px}
+  .opcoes{grid-template-columns:1fr}
+  .opcao{padding:16px 12px;font-size:15px}
+  button{font-size:16px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="window">
+  <div class="topbar">
+    <div class="circles">
+      <div class="circle c-red"></div>
+      <div class="circle c-yellow"></div>
+      <div class="circle c-green"></div>
+    </div>
+    <div class="topbar-title">Desafio da Saúde Bucal</div>
+  </div>
+
+  <div class="content" id="quiz">
+    <h1 class="title">Dent<span>Quiz</span> 🦷</h1><br>
+    <b><p class="subtitle">Digite seu nome para começar</p></b>
+    <input type="text" id="nome" placeholder="Seu nome...">
+    <button onclick="startQuiz()">COMEÇAR</button>
+  </div>
+</div>
+
+<script>
+let nome="",atual=0,pontos=0,respondida=false;
+
+const perguntas=[
+{pergunta:"Qual é o tecido mais duro do corpo humano?",opcoes:["Osso","Unha","Esmalte do dente","Cartilagem"],resposta:2},
+{pergunta:"Beber refrigerante todos os dias pode causar cárie mesmo escovando os dentes?",opcoes:["Não, a escova resolve tudo","Sim, o açúcar e ácido atacam o esmalte","Não, refrigerante não afeta dentes","Só causa mau hálito"],resposta:1},
+{pergunta:"Por que esperar 30 min para escovar após algo ácido?",opcoes:["Para não quebrar a escova","O esmalte fica mais sensível ao desgaste","A pasta de dente perde efeito","A saliva precisa secar"],resposta:1},
+{pergunta:"Qual hábito desgasta os dentes sem a pessoa perceber?",opcoes:["Beber água","Ranger os dentes (bruxismo)","Comer frutas","Falar muito"],resposta:1},
+{pergunta:"De onde vem a maior parte do mau hálito?",opcoes:["Do estômago","Da língua e bactérias da boca","Dos pulmões","Dos ouvidos"],resposta:1},
+{pergunta:"Gengiva que sangra ao escovar geralmente indica:",opcoes:["Escova muito nova","Gengiva pode estar inflamada","Dentes fortes","Pasta de dente forte"],resposta:1},
+{pergunta:"Por que usar fio dental é importante?",opcoes:["Para clarear os dentes","A escova não alcança entre os dentes","Para fortalecer a gengiva","Para deixar dentes maiores"],resposta:1},
+{pergunta:"O que realmente causa a cárie?",opcoes:["Apenas comer chocolate","Apenas beber refrigerante","Bactérias + açúcar + falta de higiene","Escovar pouco"],resposta:2},
+{pergunta:"Quantas espécies de bactérias podem viver na boca?",opcoes:["Cerca de 20","Cerca de 100","Mais de 700 espécies","Apenas 10"],resposta:2},
+{pergunta:"Dentes de leite com cárie precisam de tratamento?",opcoes:["Não, vão cair mesmo","Sim, afetam saúde e dentes permanentes","Só se doer","Só quando o dentista mandar"],resposta:1},
+{pergunta:"Chiclete sem açúcar ajuda a saúde bucal porque:",opcoes:["Limpa os dentes","Estimula a produção de saliva","Mata todas as bactérias","Substitui a escovação"],resposta:1},
+{pergunta:"Comer doce várias vezes ao dia aumenta cárie por causa:",opcoes:["Da quantidade","Da frequência de consumo","Da cor do doce","Do sabor"],resposta:1},
+{pergunta:"Perder um dente sem repor pode causar:",opcoes:["Nada muda","Os outros dentes podem se mover","Nasce outro dente","A gengiva fecha"],resposta:1},
+{pergunta:"A língua também precisa ser escovada porque:",opcoes:["Tem muitas bactérias","Ajuda dentes crescerem","Deixa dentes mais brancos","Fortalece o esmalte"],resposta:0},
+{pergunta:"O flúor ajuda os dentes porque:",opcoes:["Clareia os dentes","Fortalece o esmalte contra cáries","Mata todas as bactérias","Faz nascer novos dentes"],resposta:1}
+];
+
+function startQuiz(){
+  nome=document.getElementById("nome").value.trim();
+  if(!nome){alert("Digite seu nome!");return}
+  mostrar();
+}
+
+function mostrar(){
+  respondida=false;
+
+  const q=perguntas[atual];
+  const prog=((atual)/perguntas.length)*100;
+
+  document.getElementById("quiz").innerHTML=`
+    <div class="progresso"><div class="barra" style="width:${prog}%"></div></div>
+    <div class="numero">${atual+1} / ${perguntas.length}</div>
+    <div class="pergunta">${q.pergunta}</div>
+    <div class="opcoes">
+      <div class="opcao" id="op0" onclick="responder(0)">A) ${q.opcoes[0]}</div>
+      <div class="opcao" id="op1" onclick="responder(1)">B) ${q.opcoes[1]}</div>
+      <div class="opcao" id="op2" onclick="responder(2)">C) ${q.opcoes[2]}</div>
+      <div class="opcao" id="op3" onclick="responder(3)">D) ${q.opcoes[3]}</div>
+    </div>`;
+}
+
+function responder(op){
+  if(respondida)return;
+  respondida=true;
+
+  const certa=perguntas[atual].resposta;
+
+  document.querySelectorAll(".opcao").forEach(el=>el.classList.add("bloqueado"));
+
+  if(op===certa){
+    document.getElementById("op"+op).classList.add("correta");
+    pontos++;
+  } else {
+    document.getElementById("op"+op).classList.add("errada");
+    document.getElementById("op"+certa).classList.add("destaque-certa");
+  }
+
+  setTimeout(()=>{
+    atual++;
+    if(atual<perguntas.length){mostrar();}
+    else{desafioFinal();}
+  },1000);
+}
+
+function desafioFinal(){
+  respondida=false;
+
+  document.getElementById("quiz").innerHTML=`
+    <h2 style="margin-bottom:12px">🚨 Desafio Final</h2>
+    <p class="pergunta">Dor forte, rosto inchado e febre. O que fazer?</p>
+    <div class="opcoes">
+      <div class="opcao" onclick="final(0)">A) Procurar dentista ou UBS</div>
+      <div class="opcao" onclick="final(1)">B) Esperar passar</div>
+      <div class="opcao" onclick="final(2)">C) Automedicação</div>
+      <div class="opcao" onclick="final(3)">D) Ignorar</div>
+    </div>`;
+}
+
+function final(op){
+  if(respondida)return;
+  respondida=true;
+
+  document.querySelectorAll(".opcao").forEach(el=>el.classList.add("bloqueado"));
+
+  if(op===0){
+    document.querySelectorAll(".opcao")[0].classList.add("correta");
+    pontos++;
+  } else {
+    document.querySelectorAll(".opcao")[op].classList.add("errada");
+    document.querySelectorAll(".opcao")[0].classList.add("destaque-certa");
+  }
+
+  setTimeout(()=>resultado(),1000);
+}
+
+function resultado(){
+  let msg="";
+  const total=perguntas.length+1;
+
+  if(pontos<=5)msg=`${nome}, você precisa melhorar seus conhecimentos.`;
+  else if(pontos<=10)msg=`Parabéns ${nome}! Você está indo bem.`;
+  else msg=`Excelente ${nome}! Você mandou muito bem!`;
+
+  document.getElementById("quiz").innerHTML=`
+    <div class="resultadoAnim">
+      <h2 style="font-size:28px;margin-bottom:16px">🎉 Resultado Final</h2>
+      <p style="font-size:18px;margin-bottom:10px">${nome}, você acertou <b>${pontos}</b> de ${total} perguntas.</p>
+      <p style="font-weight:600;font-size:16px;color:#426e55">${msg}</p>
+      <button onclick="location.reload()">Refazer Quiz</button>
+      <div class="credito">Projeto desenvolvido por estudantes de Odontologia - UNIVAR</div>
+    </div>`;
+}
+</script>
+
+</body>
+</html>
